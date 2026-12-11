@@ -4,9 +4,9 @@ pipeline {
             label 'ROBOSHOP'
         }
     }
-     /* environment { 
-        COURSE = 'jenkins'
-    } */
+     environment { 
+        def appVersion = ""
+    }
     /* environment { 
         PROJECT = 'nginx'
         
@@ -40,7 +40,7 @@ pipeline {
                 script {
                     sh """
                         echo "Building"
-                        echo "COURSE is :${COURSE}"
+                        echo "Version :${appVersion}"
                     """
                 }
             }
