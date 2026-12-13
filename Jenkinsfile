@@ -40,7 +40,7 @@ pipeline {
                 script {
                     sh """
                         echo "Building"
-                        echo "Version :${appVersion}"
+                        echo "Version :${appVersion }"
                     """
                 }
             }
