@@ -4,74 +4,53 @@ pipeline {
             label 'ROBOSHOP'
         }
     }
-     environment { 
-        def appVersion = ""
-    }
-    /* environment { 
-        PROJECT = 'nginx'
-        
-    } */
+
     options {
         disableConcurrentBuilds()
-        timeout(time: 15, unit: 'MINUTES') 
+        timeout(time: 15, unit: 'MINUTES')
     }
-    /* parameters {
-        string(name: 'PERSON', defaultValue: 'Mr Jenkins', description: 'Who should I say hello to?')
-        text(name: 'BIOGRAPHY', defaultValue: '', description: 'Enter some information about the person')
-        booleanParam(name: 'TOGGLE', defaultValue: true, description: 'Toggle this value')
-        choice(name: 'CHOICE', choices: ['One', 'Two', 'Three'], description: 'Pick something')
-        password(name: 'PASSWORD', defaultValue: 'SECRET', description: 'Enter a password')
-    } */
+
     stages {
-        stage('Read version'){
-            steps{
+        stage('Read version') {
+            steps {
                 script {
                     def packageJson = readJSON file: 'package.json'
-                    // Extract the version property
-                    appVersion = packageJson.version
-                    echo "The application version is: ${appVersion}"
+                    env.appVersion = packageJson.version
+                    echo "The application version is: ${env.appVersion}"
                 }
             }
         }
+
         stage('Install Dependencies') {
             steps {
-                script {
-                    sh """
-                        npm install
-                    """
-                } 
+                sh 'npm install'
             }
         }
+
         stage('Docker Build') {
             steps {
-                script {
-                    sh """
-                       "docker Build -t catalogue :${appversion} ."
-                    """
-                }
+                sh "docker build -t catalogue:${env.appVersion} ."
             }
         }
+
         stage('Deploy') {
             steps {
-                script {
-                    sh """
-                        echo "Deploying"
-                    """
-                }
+                sh 'echo "Deploying catalogue:${appVersion}"'
             }
         }
     }
-    post { 
-            always { 
-                echo 'I will always say Hello again!'
-            }
-            success { 
-                echo 'I will run when success'
-            }
-            failure { 
-                echo 'I will Run when it is failed'
-            }
-        } 
+
+    post {
+        always {
+            echo 'I will always say Hello again!'
+        }
+        success {
+            echo 'I will run when success'
+        }
+        failure {
+            echo 'I will run when it has failed'
+        }
+    }
 }
 
 
