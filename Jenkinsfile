@@ -42,11 +42,11 @@ pipeline {
                 } 
             }
         }
-        stage('Test') {
+        stage('Docker Build') {
             steps {
                 script {
                     sh """
-                        echo "Testing"
+                       docker Build -t catalogue :${appversion} .
                     """
                 }
             }
