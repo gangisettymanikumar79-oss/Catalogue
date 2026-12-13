@@ -46,7 +46,7 @@ pipeline {
             steps {
                 script {
                     sh """
-                       docker Build -t catalogue :${appversion} .
+                       "docker Build -t catalogue :${appversion} ."
                     """
                 }
             }
