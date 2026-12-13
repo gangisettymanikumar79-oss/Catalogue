@@ -4,10 +4,10 @@ pipeline {
             label 'ROBOSHOP'
         }
     }
+
     environment {
-        def appVersion = ""
-        acc_id = "160885265516"
-        project = "roboshop"
+        acc_id    = "218897024457"   // must match your ECR account
+        project   = "roboshop"
         component = "catalogue"
     }
 
@@ -21,6 +21,9 @@ pipeline {
             steps {
                 script {
                     def packageJson = readJSON file: 'package.json'
+                    if (!packageJson.version) {
+                        error 'package.json has no "version" field'
+                    }
                     env.appVersion = packageJson.version
                     echo "The application version is: ${env.appVersion}"
                 }
@@ -35,21 +38,19 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                script {
-                    // in this block we get aws authentication
-                    withAWS(credentials: 'aws-creds', region: 'us-east-1') {
-                        sh """
-                            aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin ${acc_id}.dkr.ecr.us-east-1.amazonaws.com
-                            docker build -t ${acc_id}.dkr.ecr.us-east-1.amazonaws.com/${project}/${component}:${appVersion} .
-                        """
-                    }
+                withAWS(credentials: 'aws-creds', region: 'us-east-1') {
+                    sh """
+                        aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin ${env.acc_id}.dkr.ecr.us-east-1.amazonaws.com
+                        docker build -t ${env.acc_id}.dkr.ecr.us-east-1.amazonaws.com/${env.project}/${env.component}:${env.appVersion} .
+                        docker push ${env.acc_id}.dkr.ecr.us-east-1.amazonaws.com/${env.project}/${env.component}:${env.appVersion}
+                    """
                 }
             }
         }
 
         stage('Deploy') {
             steps {
-                sh 'echo "Deploying catalogue:${appVersion}"'
+                sh 'echo "Deploying ${component}:${appVersion}"'
             }
         }
     }
